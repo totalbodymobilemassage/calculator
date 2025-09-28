@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Pricing Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator-container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(30, 30, 30, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .calculator-header {
+            background: linear-gradient(90deg, #1a1a1a 0%, #2a2a2a 100%);
+            padding: 30px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .calculator-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 600;
+        }
+
+        .calculator-header p {
+            font-size: 1.1rem;
+            color: #b0b0b0;
+        }
+
+        .calculator-body {
+            padding: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #d0d0d0;
+        }
+
+        .select-container {
+            position: relative;
+        }
+
+        .select-container select {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(40, 40, 40, 0.8);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 10px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            appearance: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .select-container select:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.2);
+        }
+
+        .select-container::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ffd700;
+            pointer-events: none;
+        }
+
+        .units-input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(40, 40, 40, 0.8);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 10px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .units-input:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.2);
+        }
+
+        .billing-toggle {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            background: rgba(40, 40, 40, 0.8);
+            border-radius: 50px;
+            padding: 5px;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .toggle-option {
+            flex: 1;
+            text-align: center;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .toggle-option.active {
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            color: #1a1a1a;
+            box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .result-container {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            transition: all 0.5s ease;
+        }
+
+        .result-label {
+            font-size: 1.2rem;
+            color: #b0b0b0;
+            margin-bottom: 10px;
+        }
+
+        .result-price {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+        }
+
+        .result-note {
+            color: #b0b0b0;
+            font-size: 1rem;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .calculator-footer {
+            padding: 20px;
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .highlight {
+            color: #ffd700;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-header h1 {
+                font-size: 2rem;
+            }
+            
+            .result-price {
+                font-size: 2.5rem;
+            }
+            
+            .calculator-body {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="calculator-header">
+            <h1><i class="fas fa-calculator"></i> Premium Pricing Calculator</h1>
+            <p>Calculate your exact monthly and annual pricing based on your needs</p>
+        </div>
+        
+        <div class="calculator-body">
+            <div class="input-group">
+                <label for="residents">Number Of Current Residents</label>
+                <div class="select-container">
+                    <select id="residents">
+                        <option value="0-100">0 - 100</option>
+                        <option value="101-250">101 - 250</option>
+                        <option value="251-500">251 - 500</option>
+                        <option value="501-1000">501 - 1000</option>
+                        <option value="1000+">1000+</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="staff">Number Of Administrative Staff</label>
+                <div class="select-container">
+                    <select id="staff">
+                        <option value="0-10">0 - 10</option>
+                        <option value="11-25">11 - 25</option>
+                        <option value="26-50">26 - 50</option>
+                        <option value="51-100">51 - 100</option>
+                        <option value="100+">100+</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="units">Number Of Units <span class="highlight">*</span></label>
+                <input type="number" id="units" class="units-input" placeholder="Enter number of units" min="0">
+            </div>
+            
+            <div class="billing-toggle">
+                <div class="toggle-option active" data-period="monthly">Monthly Billing</div>
+                <div class="toggle-option" data-period="annual">Annual Billing</div>
+            </div>
+            
+            <div class="result-container">
+                <div class="result-label">Your Estimated Price</div>
+                <div class="result-price" id="price-result">$0</div>
+                <div class="result-note" id="price-note">Based on your selection</div>
+            </div>
+        </div>
+        
+        <div class="calculator-footer">
+            <p>All prices are in USD. * Number of units determines the final price.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const residentsSelect = document.getElementById('residents');
+            const staffSelect = document.getElementById('staff');
+            const unitsInput = document.getElementById('units');
+            const toggleOptions = document.querySelectorAll('.toggle-option');
+            const priceResult = document.getElementById('price-result');
+            const priceNote = document.getElementById('price-note');
+            
+            let billingPeriod = 'monthly';
+            
+            // Pricing structure based on units
+            const pricing = {
+                '50-249': { monthly: 5000, annual: 55000 },
+                '250-499': { monthly: 10000, annual: 110000 },
+                '500-999': { monthly: 15000, annual: 165000 },
+                '1000+': { monthly: 'please contact us for custom pricing', annual: 'please contact us for custom pricing' }
+            };
+            
+            // Toggle billing period
+            toggleOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    toggleOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    billingPeriod = this.getAttribute('data-period');
+                    calculatePrice();
+                });
+            });
+            
+            // Calculate price when inputs change
+            residentsSelect.addEventListener('change', calculatePrice);
+            staffSelect.addEventListener('change', calculatePrice);
+            unitsInput.addEventListener('input', calculatePrice);
+            
+            function calculatePrice() {
+                const units = parseInt(unitsInput.value) || 0;
+                let priceRange = '';
+                
+                // Determine the price range based on units
+                if (units >= 50 && units <= 249) {
+                    priceRange = '50-249';
+                } else if (units >= 250 && units <= 499) {
+                    priceRange = '250-499';
+                } else if (units >= 500 && units <= 999) {
+                    priceRange = '500-999';
+                } else if (units >= 1000) {
+                    priceRange = '1000+';
+                }
+                
+                // Get the price based on the range and billing period
+                let price = 'Enter number of units to calculate';
+                
+                if (priceRange) {
+                    price = pricing[priceRange][billingPeriod];
+                    
+                    if (typeof price === 'number') {
+                        price = '$' + price.toLocaleString();
+                    }
+                }
+                
+                // Update the price display
+                priceResult.textContent = price;
+                
+                // Update the note based on billing period
+                if (priceRange && price !== 'please contact us for custom pricing') {
+                    if (billingPeriod === 'annual') {
+                        priceNote.textContent = `Equivalent to ${pricing[priceRange].monthly.toLocaleString()} per month (save $${(pricing[priceRange].monthly * 12 - pricing[priceRange].annual).toLocaleString()})`;
+                    } else {
+                        priceNote.textContent = `Annual billing available at $${pricing[priceRange].annual.toLocaleString()} (save $${(pricing[priceRange].monthly * 12 - pricing[priceRange].annual).toLocaleString()})`;
+                    }
+                } else if (price === 'please contact us for custom pricing') {
+                    priceNote.textContent = 'Contact our sales team for personalized pricing';
+                } else {
+                    priceNote.textContent = 'Based on your selection';
+                }
+            }
+            
+            // Initialize the calculator
+            calculatePrice();
+        });
+    </script>
+</body>
+</html>
